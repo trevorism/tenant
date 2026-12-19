@@ -7,10 +7,31 @@ import com.trevorism.model.TenantBillingMode
 import com.trevorism.model.TenantStatus
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.HttpStatus
+import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.security.authentication.Authentication
 import org.junit.jupiter.api.Test
 
+import static org.junit.jupiter.api.Assertions.assertThrows
+
 class TenantControllerTest {
+
+    private static final Authentication PLATFORM_CALLER = authentication([:])
+    private static final Authentication TENANT_APP = authentication([tenant: "t1"])
+
+    @Test
+    void testSystemRoutesRefuseACallerInsideATenant() {
+        TenantController controller = new TenantController()
+        List<Closure> calls = [
+                { controller.listTenant(TENANT_APP) },
+                { controller.getTenant("7", TENANT_APP) },
+                { controller.saveTenant(new Tenant(name: "Free"), TENANT_APP) },
+                { controller.removeTenant("9", TENANT_APP) }
+        ]
+
+        calls.each { call ->
+            assert assertThrows(HttpStatusException, () -> call()).status == HttpStatus.FORBIDDEN
+        }
+    }
 
     private static Authentication authentication(Map attributes) {
         [getName: { "caller" }, getRoles: { ["user"] }, getAttributes: { attributes }] as Authentication
@@ -77,7 +98,7 @@ class TenantControllerTest {
         Tenant tenant = new Tenant(id: "1", name: "Acme")
         TenantController controller = controllerWith([list: { [tenant] }] as Repository)
 
-        assert controller.listTenant() == [tenant]
+        assert controller.listTenant(PLATFORM_CALLER) == [tenant]
     }
 
     @Test
@@ -85,7 +106,7 @@ class TenantControllerTest {
         Tenant tenant = new Tenant(id: "7", name: "Acme")
         TenantController controller = controllerWith([get: { String id -> id == "7" ? tenant : null }] as Repository)
 
-        assert controller.getTenant("7").is(tenant)
+        assert controller.getTenant("7", PLATFORM_CALLER).is(tenant)
     }
 
     @Test
@@ -96,7 +117,7 @@ class TenantControllerTest {
             tenant
         }] as Repository)
 
-        controller.saveTenant(new Tenant(name: "Acme", domain: "acme.com", guid: "attacker-supplied"))
+        controller.saveTenant(new Tenant(name: "Acme", domain: "acme.com", guid: "attacker-supplied"), PLATFORM_CALLER)
 
         assert created.guid != "attacker-supplied"
         assert UUID.fromString(created.guid)
@@ -110,7 +131,7 @@ class TenantControllerTest {
             tenant
         }] as Repository)
 
-        controller.saveTenant(new Tenant(name: "Sandbox", domain: "sandbox.test", billingMode: "SUBSCRIPTION"))
+        controller.saveTenant(new Tenant(name: "Sandbox", domain: "sandbox.test", billingMode: "SUBSCRIPTION"), PLATFORM_CALLER)
 
         assert created.billingMode == TenantBillingMode.UNBILLED
     }
@@ -123,7 +144,7 @@ class TenantControllerTest {
             tenant
         }] as Repository)
 
-        controller.saveTenant(new Tenant(name: "Sandbox", domain: "sandbox.test", status: "SUSPENDED"))
+        controller.saveTenant(new Tenant(name: "Sandbox", domain: "sandbox.test", status: "SUSPENDED"), PLATFORM_CALLER)
 
         assert created.status == TenantStatus.ACTIVE
     }
@@ -133,6 +154,6 @@ class TenantControllerTest {
         Tenant tenant = new Tenant(id: "9")
         TenantController controller = controllerWith([delete: { String id -> id == "9" ? tenant : null }] as Repository)
 
-        assert controller.removeTenant("9").is(tenant)
+        assert controller.removeTenant("9", PLATFORM_CALLER).is(tenant)
     }
 }

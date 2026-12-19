@@ -1,3 +1,8 @@
+## 1.3.1
+
+Limit the platform routes to callers outside any tenant: listing, reading, creating and deleting tenants, deleting a
+tenant request, and reconciling subscriptions. A tenant app's token is refused with 403.
+
 ## 1.3.0
 
 Allow for subscribed tenants to query stripe for their subscription status and billing history.

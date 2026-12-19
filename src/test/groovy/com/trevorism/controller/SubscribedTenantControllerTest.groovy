@@ -12,7 +12,23 @@ import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.security.authentication.Authentication
 import org.junit.jupiter.api.Test
 
+import static org.junit.jupiter.api.Assertions.assertThrows
+
 class SubscribedTenantControllerTest {
+
+    private static final Authentication PLATFORM_CALLER = [getRoles: { [Roles.SYSTEM] }, getAttributes: { [:] }] as Authentication
+
+    @Test
+    void testPlatformRoutesRefuseACallerInsideATenant() {
+        SubscribedTenantController controller = controllerWith([
+                deleteRequest          : { String id -> new TenantRequest(id: id) },
+                synchronizeEntitlements: { [reviewed: 0, updated: 0, unmanaged: 0] }
+        ])
+        Authentication tenantApp = [getRoles: { [Roles.SYSTEM] }, getAttributes: { [tenant: "t1"] }] as Authentication
+
+        assert assertThrows(HttpStatusException, () -> controller.deleteRequest("r1", tenantApp)).status == HttpStatus.FORBIDDEN
+        assert assertThrows(HttpStatusException, () -> controller.synchronizeEntitlements(tenantApp)).status == HttpStatus.FORBIDDEN
+    }
 
     @Test
     void testRequestTenantDelegatesToTheService() {
@@ -154,12 +170,12 @@ class SubscribedTenantControllerTest {
                 synchronizeEntitlements: { [reviewed: 5, updated: 3, unmanaged: 1] }
         ])
 
-        assert controller.synchronizeEntitlements() == [reviewed: 5, updated: 3, unmanaged: 1]
+        assert controller.synchronizeEntitlements(PLATFORM_CALLER) == [reviewed: 5, updated: 3, unmanaged: 1]
     }
 
     @Test
     void testReconciliationAcceptsTheSchedulersInternalToken() {
-        Secure secure = SubscribedTenantController.getMethod("synchronizeEntitlements").getAnnotation(Secure)
+        Secure secure = SubscribedTenantController.getMethod("synchronizeEntitlements", Authentication).getAnnotation(Secure)
 
         assert secure.value() == Roles.SYSTEM
         assert secure.allowInternal()
