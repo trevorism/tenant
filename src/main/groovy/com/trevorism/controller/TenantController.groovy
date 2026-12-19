@@ -34,7 +34,8 @@ class TenantController {
     @Operation(summary = "Lists all tenants **Secure")
     @Secure(Roles.SYSTEM)
     @Get(value = "/", produces = MediaType.APPLICATION_JSON)
-    List<Tenant> listTenant() {
+    List<Tenant> listTenant(Authentication authentication) {
+        PlatformCaller.require(authentication)
         tenantRepository.list()
     }
 
@@ -55,7 +56,8 @@ class TenantController {
     @Operation(summary = "Gets tenant from a tenant id **Secure")
     @Secure(Roles.SYSTEM)
     @Get(value = "/{id}", produces = MediaType.APPLICATION_JSON)
-    Tenant getTenant(String id) {
+    Tenant getTenant(String id, Authentication authentication) {
+        PlatformCaller.require(authentication)
         tenantRepository.get(id)
     }
 
@@ -64,7 +66,8 @@ class TenantController {
     @Secure(Roles.SYSTEM)
     @Post(value = "/", produces = MediaType.APPLICATION_JSON, consumes = MediaType.APPLICATION_JSON)
     @Status(HttpStatus.CREATED)
-    Tenant saveTenant(@Body Tenant tenant) {
+    Tenant saveTenant(@Body Tenant tenant, Authentication authentication) {
+        PlatformCaller.require(authentication)
         tenant.guid = UUID.randomUUID().toString()
         tenant.billingMode = TenantBillingMode.UNBILLED
         tenant.status = TenantStatus.ACTIVE
@@ -75,7 +78,8 @@ class TenantController {
     @Operation(summary = "Remove tenant with tenant id **Secure")
     @Secure(Roles.SYSTEM)
     @Delete(value = "{id}", produces = MediaType.APPLICATION_JSON)
-    Tenant removeTenant(String id) {
+    Tenant removeTenant(String id, Authentication authentication) {
+        PlatformCaller.require(authentication)
         tenantRepository.delete(id)
     }
 }

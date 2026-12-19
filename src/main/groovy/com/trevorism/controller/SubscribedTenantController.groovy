@@ -91,7 +91,8 @@ class SubscribedTenantController {
     @Operation(summary = "Deletes an unprovisioned tenant request **Secure")
     @Secure(Roles.SYSTEM)
     @Delete(value = "/{requestId}", produces = MediaType.APPLICATION_JSON)
-    TenantRequest deleteRequest(String requestId) {
+    TenantRequest deleteRequest(String requestId, Authentication authentication) {
+        PlatformCaller.require(authentication)
         return invoke { tenantProvisioningService.deleteRequest(requestId) }
     }
 
@@ -99,7 +100,8 @@ class SubscribedTenantController {
     @Operation(summary = "Reconciles subscribed tenants against their subscription state **Secure")
     @Secure(value = Roles.SYSTEM, allowInternal = true)
     @Post(value = "/reconciliation", produces = MediaType.APPLICATION_JSON)
-    Map synchronizeEntitlements() {
+    Map synchronizeEntitlements(Authentication authentication) {
+        PlatformCaller.require(authentication)
         return tenantProvisioningService.synchronizeEntitlements()
     }
 
