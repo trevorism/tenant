@@ -1,3 +1,9 @@
+## 1.6.0
+
+Upgrade to Micronaut platform 5.2.11 and Gradle 9.9.4, and run controllers on virtual threads
+(`thread-selection: AUTO`), so a slow downstream call no longer holds up other requests on the instance. Libraries
+aligned with the platform: micronaut-utility-beans 3.0.1.
+
 ## 1.5.0
 
 Trust only auth's published key set for access tokens (micronaut-utility-beans 3.0.0): tokens signed with the former

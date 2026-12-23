@@ -59,7 +59,7 @@ dependencies {
     }
 
     runtimeOnly ("ch.qos.logback:logback-classic")
-    implementation ('com.trevorism:micronaut-utility-beans:3.0.0')
+    implementation ('com.trevorism:micronaut-utility-beans:3.0.1')
     implementation ('com.trevorism:datastore-client:4.2.1')
     implementation 'com.google.code.gson:gson:2.15.0'
 
