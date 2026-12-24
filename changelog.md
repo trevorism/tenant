@@ -1,3 +1,10 @@
+## 1.8.0
+
+Use micronaut-utility-beans 3.0.3 (micronaut-security-utils 4.1.0): a request whose token arrives while a cold instance
+is still loading the published key set waits for it instead of being rejected with 401. Start from a JDK AOT cache
+trained at deploy time and compile with C1 only, so a cold instance is ready in about half the time without a burst of
+compilation memory.
+
 ## 1.7.0
 
 Use micronaut-utility-beans 3.0.2 and secure-http-utils 3.4.0: an app token is fetched once per process, shared by
