@@ -1,6 +1,6 @@
 runtime: java25
 service: tenant
-entrypoint: java -jar tenant-all.jar
+entrypoint: java -XX:TieredStopAtLevel=1 -XX:AOTCache=app.aot -jar tenant-all.jar
 handlers:
   - url: /.*
     secure: always
