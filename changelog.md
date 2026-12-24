@@ -1,3 +1,9 @@
+## 1.7.0
+
+Use micronaut-utility-beans 3.0.2 and secure-http-utils 3.4.0: an app token is fetched once per process, shared by
+concurrent callers, and refreshed a minute before it expires, so the acceptance suite mints one token per run instead of
+one per scenario.
+
 ## 1.6.0
 
 Upgrade to Micronaut platform 5.2.11 and Gradle 9.9.4, and run controllers on virtual threads
