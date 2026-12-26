@@ -21,7 +21,7 @@ class SubscribedTenantControllerTest {
     @Test
     void testPlatformRoutesRefuseACallerInsideATenant() {
         SubscribedTenantController controller = controllerWith([
-                deleteRequest          : { String id -> new TenantRequest(id: id) },
+                deleteRequest          : { String id, Authentication auth -> new TenantRequest(id: id) },
                 synchronizeEntitlements: { [reviewed: 0, updated: 0, unmanaged: 0] }
         ])
         Authentication tenantApp = [getRoles: { [Roles.SYSTEM] }, getAttributes: { [tenant: "t1"] }] as Authentication
@@ -160,6 +160,22 @@ class SubscribedTenantControllerTest {
     void testTheBillingPortalIsReachableByAnOrdinaryUser() {
         Secure secure = SubscribedTenantController.getMethod("createBillingPortalSession", Authentication)
                 .getAnnotation(Secure)
+
+        assert secure.value() == Roles.USER
+    }
+
+    @Test
+    void testAnOwnerCanCancelTheirOwnReservation() {
+        SubscribedTenantController controller = controllerWith([
+                deleteRequest: { String id, Authentication auth -> new TenantRequest(id: id) }
+        ])
+
+        assert controller.deleteRequest("req-1", authentication()).id == "req-1"
+    }
+
+    @Test
+    void testCancellingAReservationIsReachableByAnOrdinaryUser() {
+        Secure secure = SubscribedTenantController.getMethod("deleteRequest", String, Authentication).getAnnotation(Secure)
 
         assert secure.value() == Roles.USER
     }

@@ -34,6 +34,16 @@ Feature: Self service tenant provisioning guards
     Then the tenant request is rejected with status 400
     And no tenant exists for the acceptance domain
 
+  Scenario: Cancelling a reservation requires authentication
+    Given the tenant application is alive
+    When an anonymous caller cancels a reservation
+    Then the tenant request is rejected with status 401
+
+  Scenario: Cancelling a reservation the caller does not own is refused
+    Given the tenant application is alive
+    When an authenticated caller cancels a reservation that does not exist
+    Then the tenant request is rejected with status 400
+
   Scenario: Entitlement reconciliation is not reachable anonymously
     Given the tenant application is alive
     When an anonymous caller triggers entitlement reconciliation

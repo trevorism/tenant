@@ -70,6 +70,14 @@ When(/an authenticated caller provisions a request that does not exist/) { ->
     lastStatus = statusOf { appClient.post("${guardBaseUrl}/subscribedtenant/zz-no-such-request/tenant", "{}") }
 }
 
+When(/an anonymous caller cancels a reservation/) { ->
+    lastStatus = statusOf { httpClient.delete("${guardBaseUrl}/subscribedtenant/zz-no-such-request") }
+}
+
+When(/an authenticated caller cancels a reservation that does not exist/) { ->
+    lastStatus = statusOf { appClient.delete("${guardBaseUrl}/subscribedtenant/zz-no-such-request") }
+}
+
 When(/an anonymous caller triggers entitlement reconciliation/) { ->
     lastStatus = statusOf { httpClient.post("${guardBaseUrl}/subscribedtenant/reconciliation", "{}") }
 }

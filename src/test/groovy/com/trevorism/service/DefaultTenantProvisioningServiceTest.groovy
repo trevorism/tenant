@@ -532,7 +532,7 @@ class DefaultTenantProvisioningServiceTest {
         List<String> deleted = []
         def service = buildService(requestRepository([pendingRequest()], null, null, deleted), tenantRepository([]))
 
-        service.deleteRequest("req-1")
+        service.deleteRequest("req-1", auth(OWNER_ID))
 
         assert deleted == ["req-1"]
     }
@@ -544,7 +544,7 @@ class DefaultTenantProvisioningServiceTest {
                 tenantRepository([acmeTenant()]))
 
         assertThrows(TenantRequestException) {
-            service.deleteRequest("req-1")
+            service.deleteRequest("req-1", auth(OWNER_ID))
         }
         assert deleted.isEmpty()
     }
@@ -554,7 +554,7 @@ class DefaultTenantProvisioningServiceTest {
         List<String> deleted = []
         def service = buildService(requestRepository([provisionedRequest()], null, null, deleted), tenantRepository([]))
 
-        service.deleteRequest("req-1")
+        service.deleteRequest("req-1", auth(OWNER_ID))
 
         assert deleted == ["req-1"]
     }
@@ -564,8 +564,29 @@ class DefaultTenantProvisioningServiceTest {
         def service = buildService(requestRepository([]), tenantRepository([]))
 
         assertThrows(TenantRequestException) {
-            service.deleteRequest("missing")
+            service.deleteRequest("missing", auth(OWNER_ID))
         }
+    }
+
+    @Test
+    void testDeleteRequestRefusesToCancelSomeoneElsesReservation() {
+        List<String> deleted = []
+        def service = buildService(requestRepository([pendingRequest()], null, null, deleted), tenantRepository([]))
+
+        assertThrows(TenantRequestException) {
+            service.deleteRequest("req-1", auth("someone-else"))
+        }
+        assert deleted.isEmpty()
+    }
+
+    @Test
+    void testDeleteRequestLetsAPlatformCallerClearAnyReservation() {
+        List<String> deleted = []
+        def service = buildService(requestRepository([pendingRequest()], null, null, deleted), tenantRepository([]))
+
+        service.deleteRequest("req-1", platformAuth())
+
+        assert deleted == ["req-1"]
     }
 
     @Test
@@ -805,7 +826,7 @@ class DefaultTenantProvisioningServiceTest {
         def service = buildService(throwingRequestRepository(), tenantRepository([]))
 
         assertThrows(TenantRequestException) {
-            service.deleteRequest("zz-no-such-request")
+            service.deleteRequest("zz-no-such-request", auth(OWNER_ID))
         }
     }
 
@@ -1004,7 +1025,7 @@ class DefaultTenantProvisioningServiceTest {
                 tenantRepository([acmeTenant()]))
 
         assertThrows(TenantRequestException) {
-            service.deleteRequest("req-1")
+            service.deleteRequest("req-1", auth(OWNER_ID))
         }
         assert deleted.isEmpty()
     }
@@ -1054,6 +1075,10 @@ class DefaultTenantProvisioningServiceTest {
 
     private static Authentication auth(String id) {
         [getName: { "caller" }, getRoles: { ["user"] }, getAttributes: { [id: id] }] as Authentication
+    }
+
+    private static Authentication platformAuth() {
+        [getName: { "platform" }, getRoles: { ["system"] }, getAttributes: { [id: "platform-1"] }] as Authentication
     }
 
     private static Authentication oauthAuth(String provider) {

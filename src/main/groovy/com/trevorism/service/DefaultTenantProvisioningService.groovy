@@ -21,6 +21,7 @@ import com.trevorism.model.TenantRequestInput
 import com.trevorism.model.TenantRequestStatus
 import com.trevorism.model.TenantStatus
 import com.trevorism.model.SubscriptionView
+import com.trevorism.secure.Roles
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Named
 import jakarta.inject.Singleton
@@ -180,8 +181,8 @@ class DefaultTenantProvisioningService implements TenantProvisioningService {
     }
 
     @Override
-    TenantRequest deleteRequest(String requestId) {
-        TenantRequest request = findRequest(requestId)
+    TenantRequest deleteRequest(String requestId, Authentication authentication) {
+        TenantRequest request = platformCaller(authentication) ? findRequest(requestId) : requireOwnedRequest(requestId, authentication)
         if (!request) {
             throw new TenantRequestException("Unable to locate tenant request ${requestId}")
         }
@@ -434,6 +435,11 @@ class DefaultTenantProvisioningService implements TenantProvisioningService {
             throw new TenantRequestException("Unable to locate tenant request ${requestId}")
         }
         return request
+    }
+
+    private static boolean platformCaller(Authentication authentication) {
+        Collection<String> roles = authentication?.roles ?: []
+        return roles.contains(Roles.SYSTEM) || roles.contains(Roles.ADMIN)
     }
 
     private List<TenantRequest> requestsForOwner(String ownerUserId) {
