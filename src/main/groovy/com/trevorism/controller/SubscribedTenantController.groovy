@@ -88,12 +88,12 @@ class SubscribedTenantController {
     }
 
     @Tag(name = "Subscribed Tenant Operations")
-    @Operation(summary = "Deletes an unprovisioned tenant request **Secure")
-    @Secure(Roles.SYSTEM)
+    @Operation(summary = "Deletes an unprovisioned tenant request owned by the caller **Secure")
+    @Secure(Roles.USER)
     @Delete(value = "/{requestId}", produces = MediaType.APPLICATION_JSON)
     TenantRequest deleteRequest(String requestId, Authentication authentication) {
         PlatformCaller.require(authentication)
-        return invoke { tenantProvisioningService.deleteRequest(requestId) }
+        return invoke { tenantProvisioningService.deleteRequest(requestId, authentication) }
     }
 
     @Tag(name = "Subscribed Tenant Operations")

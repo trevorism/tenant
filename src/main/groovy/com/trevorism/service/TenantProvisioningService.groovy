@@ -14,6 +14,6 @@ interface TenantProvisioningService {
     Map createCheckoutSession(String requestId, Authentication authentication)
     Map createBillingPortalSession(Authentication authentication)
     TenantRequest provision(String requestId, Authentication authentication)
-    TenantRequest deleteRequest(String requestId)
+    TenantRequest deleteRequest(String requestId, Authentication authentication)
     Map synchronizeEntitlements()
 }
